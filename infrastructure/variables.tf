@@ -30,3 +30,8 @@ variable "ssh_allowed_cidr" {
   description = "Deine öffentliche IP als /32 (nur von dort ist SSH erlaubt). Wird in terraform.tfvars gesetzt, nicht committet."
   type        = string
 }
+
+variable "alert_email" {
+  description = "E-Mail-Adresse für Alarm-Benachrichtigungen (in terraform.tfvars setzen, nicht committen)"
+  type        = string
+}
