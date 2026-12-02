@@ -1,6 +1,6 @@
-output "ec2_public_ip" {
-  description = "Öffentliche IP der EC2-Instanz"
-  value       = aws_instance.app.public_ip
+output "asg_name" {
+  description = "Name der Auto Scaling Group"
+  value       = aws_autoscaling_group.app.name
 }
 
 output "alb_dns_name" {
@@ -8,7 +8,7 @@ output "alb_dns_name" {
   value       = aws_lb.app.dns_name
 }
 
-output "ssh_command" {
-  description = "Fertiger SSH-Befehl"
-  value       = "ssh -i ~/.ssh/grocerymate-key.pem ec2-user@${aws_instance.app.public_ip}"
+output "server_ips_command" {
+  description = "Befehl, der Server-ID, öffentliche IP und AZ der laufenden Server zeigt"
+  value       = "aws ec2 describe-instances --region eu-north-1 --filters Name=tag:aws:autoscaling:groupName,Values=${aws_autoscaling_group.app.name} Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[InstanceId,PublicIpAddress,Placement.AvailabilityZone]' --output text"
 }

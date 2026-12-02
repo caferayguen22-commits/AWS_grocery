@@ -18,9 +18,9 @@ resource "aws_lb_target_group" "app" {
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
 
-  # Health Check: der Load Balancer fragt regelmäßig /health der App ab
+  # Health Check: der Load Balancer fragt regelmäßig die Startseite / der App ab
   health_check {
-    path                = "/health"
+    path                = "/"
     matcher             = "200"
     interval            = 30
     healthy_threshold   = 2
@@ -30,13 +30,6 @@ resource "aws_lb_target_group" "app" {
   tags = {
     Name = "grocerymate-tg"
   }
-}
-
-# Die EC2-Instanz in die Target Group eintragen
-resource "aws_lb_target_group_attachment" "app" {
-  target_group_arn = aws_lb_target_group.app.arn
-  target_id        = aws_instance.app.id
-  port             = 5050
 }
 
 # Listener: Anfragen auf Port 80 werden an die Target Group weitergeleitet

@@ -35,3 +35,9 @@ variable "alert_email" {
   description = "E-Mail-Adresse für Alarm-Benachrichtigungen (in terraform.tfvars setzen, nicht committen)"
   type        = string
 }
+
+variable "git_branch" {
+  description = "Git-Branch, den die Server beim Start aus GitHub holen (muss vorher gepusht sein)"
+  type        = string
+  default     = "woche-11-hochverfuegbarkeit"
+}

@@ -56,7 +56,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "grocerymate-cpu-high"
   namespace           = "AWS/EC2"
   metric_name         = "CPUUtilization"
-  dimensions          = { InstanceId = aws_instance.app.id }
+  dimensions          = { AutoScalingGroupName = aws_autoscaling_group.app.name }
   statistic           = "Average"
   period              = 300
   evaluation_periods  = 2
@@ -124,14 +124,14 @@ resource "aws_cloudwatch_dashboard" "grocerymate" {
         type = "metric", x = 0, y = 0, width = 12, height = 6
         properties = {
           title = "EC2: CPU (%)", region = data.aws_region.current.region, stat = "Average", period = 300
-          metrics = [["AWS/EC2", "CPUUtilization", "InstanceId", aws_instance.app.id]]
+          metrics = [["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", aws_autoscaling_group.app.name]]
         }
       },
       {
         type = "metric", x = 12, y = 0, width = 12, height = 6
         properties = {
-          title = "EC2: Arbeitsspeicher (%) vom CloudWatch Agent", region = data.aws_region.current.region, stat = "Average", period = 300
-          metrics = [["CWAgent", "mem_used_percent", "InstanceId", aws_instance.app.id]]
+          title = "Auto Scaling Group: Server im Dienst", region = data.aws_region.current.region, stat = "Average", period = 60
+          metrics = [["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", aws_autoscaling_group.app.name]]
         }
       },
       {

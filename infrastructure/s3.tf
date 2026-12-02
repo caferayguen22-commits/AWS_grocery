@@ -1,6 +1,7 @@
 # S3-Bucket für die Avatar-Bilder der GroceryMate-App (privat, in derselben Region wie die EC2 = eu-north-1)
 resource "aws_s3_bucket" "avatars" {
   bucket = "grocerymate-avatars-cafer"
+  force_destroy = true
 
   tags = {
     Name        = "grocerymate-avatars"
