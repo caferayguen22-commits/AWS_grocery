@@ -41,7 +41,7 @@ jobs:
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
       - run: |
-          IMAGE=${{ steps.ecr.outputs.registry }}/grocerymate-backend
+          IMAGE=${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}
           docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest ./backend
           docker push --all-tags $IMAGE
 
@@ -63,7 +63,7 @@ jobs:
   apply:
     needs: plan
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ vars.DEPLOY_ENVIRONMENT }}
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
