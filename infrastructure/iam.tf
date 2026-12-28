@@ -34,3 +34,8 @@ resource "aws_iam_instance_profile" "app" {
   name = "grocerymate-app-profile"
   role = aws_iam_role.app.name
 }
+
+resource "aws_iam_role_policy_attachment" "app_ecr" {
+  role       = aws_iam_role.app.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}

@@ -3,6 +3,11 @@ data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
+# ECR-Repository (wird im Ordner infrastructure-bootstrap angelegt)
+data "aws_ecr_repository" "app" {
+  name = "grocerymate-backend"
+}
+
 # Startvorlage: so wird JEDER Server der Gruppe gestartet
 resource "aws_launch_template" "app" {
   name_prefix   = "grocerymate-lt-"
@@ -33,16 +38,14 @@ resource "aws_launch_template" "app" {
     http_put_response_hop_limit = 2
   }
 
-  # Startskript: installiert Docker, holt den Code, baut und startet die App
+  # Startskript: installiert Docker, holt das fertige Image aus ECR und startet die App
   user_data = base64encode(<<-EOT
     #!/bin/bash
-    dnf install -y docker git jq postgresql16
+    dnf install -y docker jq postgresql16
     systemctl enable --now docker
-    git clone --depth 1 --branch ${var.git_branch} https://github.com/caferayguen22-commits/AWS_grocery.git /opt/app
-    cd /opt/app/backend
-    docker build -t grocery-backend .
+    aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin ${split("/", data.aws_ecr_repository.app.repository_url)[0]}
     JWT=$(aws secretsmanager get-secret-value --region eu-north-1 --secret-id grocerymate/prod/db-credentials --query SecretString --output text | jq -r .jwt_secret)
-    docker run -d --name grocery --restart unless-stopped -p 5050:5050 -e DB_SECRET_NAME=grocerymate/prod/db-credentials -e AWS_REGION=eu-north-1 -e PYTHONUNBUFFERED=1 -e JWT_SECRET_KEY="$JWT" grocery-backend
+    docker run -d --name grocery --restart unless-stopped -p 5050:5050 -e DB_SECRET_NAME=grocerymate/prod/db-credentials -e AWS_REGION=eu-north-1 -e PYTHONUNBUFFERED=1 -e JWT_SECRET_KEY="$JWT" ${data.aws_ecr_repository.app.repository_url}:${var.app_image_tag}
   EOT
   )
 
@@ -72,8 +75,17 @@ resource "aws_autoscaling_group" "app" {
 
   enabled_metrics = ["GroupInServiceInstances", "GroupDesiredCapacity", "GroupTotalInstances"]
 
-  # Server erst starten, wenn Datenbank, Secret und Load-Balancer-Listener fertig sind
-  depends_on = [aws_secretsmanager_secret_version.db, aws_lb_listener.http]
+  # Server erst starten, wenn Datenbank, Secret, Load-Balancer-Listener und ECR-Recht fertig sind
+  depends_on = [aws_secretsmanager_secret_version.db, aws_lb_listener.http, aws_iam_role_policy_attachment.app_ecr]
+
+  # Neue Version: Server nacheinander ersetzen
+  instance_refresh {
+    strategy = "Rolling"
+
+    preferences {
+      min_healthy_percentage = 50
+    }
+  }
 
   tag {
     key                 = "Name"

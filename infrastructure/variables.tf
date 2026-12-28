@@ -41,3 +41,9 @@ variable "git_branch" {
   type        = string
   default     = "woche-11-hochverfuegbarkeit"
 }
+
+variable "app_image_tag" {
+  description = "Tag des Images in ECR (die Pipeline übergibt die Commit-SHA)"
+  type        = string
+  default     = "latest"
+}
