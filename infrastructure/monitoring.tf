@@ -43,7 +43,7 @@ resource "aws_cloudwatch_log_metric_filter" "application_errors" {
   log_group_name = aws_cloudwatch_log_group.grocerymate.name
   pattern        = "ERROR"
 
-    metric_transformation {
+  metric_transformation {
     name          = "ApplicationErrorCount"
     namespace     = "GroceryMate/AppMetrics"
     value         = "1"
@@ -123,14 +123,14 @@ resource "aws_cloudwatch_dashboard" "grocerymate" {
       {
         type = "metric", x = 0, y = 0, width = 12, height = 6
         properties = {
-          title = "EC2: CPU (%)", region = data.aws_region.current.region, stat = "Average", period = 300
+          title   = "EC2: CPU (%)", region = data.aws_region.current.region, stat = "Average", period = 300
           metrics = [["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", aws_autoscaling_group.app.name]]
         }
       },
       {
         type = "metric", x = 12, y = 0, width = 12, height = 6
         properties = {
-          title = "Auto Scaling Group: Server im Dienst", region = data.aws_region.current.region, stat = "Average", period = 60
+          title   = "Auto Scaling Group: Server im Dienst", region = data.aws_region.current.region, stat = "Average", period = 60
           metrics = [["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", aws_autoscaling_group.app.name]]
         }
       },
@@ -158,14 +158,14 @@ resource "aws_cloudwatch_dashboard" "grocerymate" {
       {
         type = "metric", x = 0, y = 12, width = 12, height = 6
         properties = {
-          title = "RDS: Datenbankverbindungen", region = data.aws_region.current.region, stat = "Average", period = 300
+          title   = "RDS: Datenbankverbindungen", region = data.aws_region.current.region, stat = "Average", period = 300
           metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.main.identifier]]
         }
       },
       {
         type = "metric", x = 12, y = 12, width = 12, height = 6
         properties = {
-          title = "Anwendungsfehler (aus den Logs)", region = data.aws_region.current.region, stat = "Sum", period = 300
+          title   = "Anwendungsfehler (aus den Logs)", region = data.aws_region.current.region, stat = "Sum", period = 300
           metrics = [["GroceryMate/AppMetrics", "ApplicationErrorCount"]]
         }
       }
